@@ -1,0 +1,85 @@
+/* Borrowed from homelab's kit (packages/kit/src/web/base.css), less its @source line: here it sits inside the app.
+   Everything an app's stylesheet shares. Each app's index.css imports this first and then defines its own
+   colour tokens (--bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --accent-soft,
+   --sticker, --sticker-ink, --warn, --warn-soft) on :root and :root[data-theme="dark"]. Components use the
+   token names (bg-surface, text-muted, border-line…), never raw colours, so an app's look is only those
+   two blocks. theme.js sets <html data-theme> before first paint. */
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* dark: utilities follow the chosen theme rather than the media query. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-sticker: var(--sticker);
+  --color-sticker-ink: var(--sticker-ink);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+}
+
+/* The whole type scale and every corner radius. Tailwind's other steps are cleared, so a size or radius
+   off this list isn't one class away. Text: xs 12 (fine print), sm 14 (secondary text, controls,
+   small headings), base 15 (body), lg 18 (card and section titles), 2xl 24 (sign-in headings),
+   3xl 30 (page titles). Radius: sm 4 (chips, thumbnails), md 8 (everything else). */
+@theme {
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+
+  --radius-*: initial;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-sans text-base antialiased;
+  }
+  /* Tailwind 4 gives buttons the plain arrow; anything you can click gets the hand back. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  label:has(> input[type="checkbox"]:not(:disabled)) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+  input[type="checkbox"] {
+    accent-color: var(--accent);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}

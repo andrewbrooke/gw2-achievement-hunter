@@ -1,0 +1,39 @@
+{
+  "name": "gw2-achievement-hunter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Which Guild Wars 2 achievements you are closest to, and the shortest path to your next achievement point reward.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.ts\"",
+    "smoke": "node --disable-warning=ExperimentalWarning scripts/smoke.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audit:deps": "node scripts/audit-deps.mjs && npm audit --audit-level=moderate"
+  },
+  "dependencies": {
+    "lucide-react": "1.61.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "prettier": "3.9.10",
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3",
+    "vite": "8.3.5"
+  }
+}

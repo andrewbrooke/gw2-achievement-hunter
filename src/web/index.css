@@ -1,0 +1,38 @@
+@import "./kit/base.css";
+
+/* Colour tokens: parchment and charcoal, with an old-gold accent for anything that pays AP. Components use the
+   token names (bg-surface, text-muted, border-line…), never raw colours, so the look is only these two blocks.
+   Every text pairing clears WCAG AA (4.5:1) in both themes, toasts included; check a new colour against the
+   surfaces it sits on. */
+:root {
+  --bg: #f3f0ea;
+  --surface: #fcfbf8;
+  --sunken: #e9e4da;
+  --ink: #1d1b17;
+  --muted: #5f584c;
+  --line: #dbd4c6;
+  --accent: #855800;
+  --accent-ink: #fcfbf8;
+  --accent-soft: #f1e4c6;
+  --sticker: #f2c14e;
+  --sticker-ink: #2f2200;
+  --warn: #ad2f1d;
+  --warn-soft: #f8e3de;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #121315;
+  --surface: #1a1b1e;
+  --sunken: #151618;
+  --ink: #ebe8e1;
+  --muted: #a29d93;
+  --line: #2e2f33;
+  --accent: #e6b955;
+  --accent-ink: #1e1500;
+  --accent-soft: #352b15;
+  --sticker: #d8a63a;
+  --sticker-ink: #1e1500;
+  --warn: #f0907d;
+  --warn-soft: #3b2321;
+  color-scheme: dark;
+}

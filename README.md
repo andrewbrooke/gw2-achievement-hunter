@@ -35,8 +35,9 @@ the account can progress now (prerequisites done, unlocks held, not in the Daily
 expected AP of its next tier, `points × (1 − (1 − your progress) × (1 − share of players who finished it))`. The path
 to a goal takes the best bets in order until their next tiers cover the gap.
 
-AP is totaled as the game does (`src/hunt/points.ts`); `npm run smoke` with a key prints it, to check against the
-Hero panel.
+The API has no permanent AP figure, only daily and monthly, so `src/hunt/points.ts` sums it from every achievement's
+progress and tiers, as GW2 Efficiency and gw2treasures do. That sum can land a point or two off the Hero panel on
+older accounts, from oddities in the API's data. `npm run ap` with a key splits the sum, to check against the panel.
 
 ## Where and when
 
@@ -54,6 +55,7 @@ npm ci                     # no install scripts run (.npmrc)
 npm run dev                # http://127.0.0.1:5181
 npm test                   # tests/, in Node's own runner
 npm run smoke              # the whole pipeline against the live APIs; GW2_KEY=<key> for an account
+npm run ap                 # where an account's AP total comes from; GW2_KEY=<key>, -- --game <panel's permanent>
 npm run places             # refresh src/data/ (meta schedules, waypoints, jumping puzzles) after a game release
 npm run build              # typecheck, then the static site in dist/
 npm run format             # Prettier; format:check is what CI runs

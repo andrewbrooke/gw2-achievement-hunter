@@ -65,3 +65,15 @@ test("the total leaves resetting achievements to daily AP, caps daily and monthl
   });
   assert.equal(totalPoints(null, defs, progress).daily, 0);
 });
+
+test("the total leaves out Beetlemania, which the API credits and the game doesn't count", () => {
+  const defs = new Map([
+    [1, ach({ id: 1, tiers: [{ count: 1, points: 10 }] })],
+    [4202, ach({ id: 4202, name: "Beetlemania", tiers: [{ count: 20, points: 10 }] })],
+  ]);
+  const progress = [
+    { id: 1, done: true },
+    { id: 4202, current: 20, done: true },
+  ];
+  assert.equal(totalPoints(null, defs, progress).permanent, 10);
+});

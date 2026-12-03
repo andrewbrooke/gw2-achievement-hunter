@@ -14,6 +14,14 @@ export const DAILY_VAULT_AP = 10;
 
 const RESETS = ["Daily", "Weekly", "Monthly"];
 
+/**
+ * Achievements the API credits but the game's total leaves out. Beetlemania (4202) is in no category, isn't in the
+ * in-game panel, and was once dropped from the API; GW2 Efficiency, which sums only its category tree, leaves it out
+ * too. Without it one account went from 11 over the Hero panel to 1 over, where GW2 Efficiency also lands. Other
+ * uncategorized achievements do count (PvP League Completionist does), so this is a list, not a rule.
+ */
+export const NOT_IN_GAME_TOTAL = new Set([4202]);
+
 export const resets = (a: Achievement) => a.flags.some(f => RESETS.includes(f));
 export const isRepeatable = (a: Achievement) => a.flags.includes("Repeatable");
 export const tierSum = (a: Achievement) => a.tiers.reduce((s, t) => s + t.points, 0);
@@ -51,7 +59,7 @@ export function totalPoints(
   for (const p of progress) {
     const a = defs.get(p.id);
     if (!a) uncounted++;
-    else if (!resets(a)) permanent += earned(a, p);
+    else if (!resets(a) && !NOT_IN_GAME_TOTAL.has(a.id)) permanent += earned(a, p);
   }
   const daily = Math.min(DAILY_CAP, (account?.daily_ap ?? 0) + (account?.monthly_ap ?? 0));
   return { permanent, daily, total: permanent + daily, uncounted };

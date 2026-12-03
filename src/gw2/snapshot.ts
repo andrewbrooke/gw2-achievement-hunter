@@ -1,7 +1,7 @@
 // Everything the app reads, in one call: the account's side with the key, the game's side without one. With no
 // key it reads only the public side, which is what the smoke script runs against.
 //
-// The achievement definitions are 42 requests and about 4 MB, and change only with game patches, so a caller can
+// The achievement definitions are 42 requests and about 6 MB (1 MB gzipped), and change only with game patches, so a caller can
 // hand in a place to keep them (the page uses IndexedDB). Kept definitions are used for a day. Any achievement the
 // account has progress on but the kept set lacks, new in a patch, is fetched on its own, so the AP total stays
 // right; new achievements nobody has started show up once the day is out.

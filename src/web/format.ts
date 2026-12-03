@@ -16,6 +16,15 @@ export function share(p: number): string {
   return pc > 0 ? "under 1%" : "none";
 }
 
+/** A wait, to the minute: "12 min", "1 h 5 min", "3 h". */
+export function untilText(ms: number): string {
+  const min = Math.max(0, Math.round(ms / 60_000));
+  if (min < 1) return "under a minute";
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  return min % 60 ? `${h} h ${min % 60} min` : `${h} h`;
+}
+
 /** The wiki's search, which goes straight to the page when the name matches one. */
 export const wikiUrl = (name: string) =>
   `https://wiki.guildwars2.com/index.php?search=${encodeURIComponent(name)}&go=Go`;

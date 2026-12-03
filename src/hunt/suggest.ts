@@ -13,6 +13,7 @@
 // categories move back when they return), achievements in no category (the panel never shows them), anything
 // behind an unfinished prerequisite or a missing unlock, and anything with no AP left to pay.
 import type { Kind } from "../gw2/names.ts";
+import type { Place } from "./places.ts";
 import type { Achievement, Category, Group, Progress, Tier, Unlocks } from "../gw2/types.ts";
 import { ceiling, earned, isRepeatable, resets } from "./points.ts";
 
@@ -43,7 +44,12 @@ export type Suggestion = {
   score: number;
   /** Its checklist, in the game's order; empty for achievements that only count something. */
   objectives: Objective[];
+  /** Where to go and when, if anything says (src/hunt/places.ts). */
+  place: Place | null;
 };
+
+/** Finds a place for an achievement; `suggest` takes one so its own tests don't load the map data. */
+export type Locate = (a: { name: string; category: string; group: string; requirement: string }) => Place | null;
 
 /** One checklist entry: a line of text, or an item, skin or mini named by id (its `text` is then a hint). */
 export type Objective = { kind: "text" | Kind; id?: number; text: string; done: boolean };
@@ -112,7 +118,12 @@ export function nextStep(a: Achievement, p: Progress | undefined) {
   return { current, goal: tier.count, tier: index, points, left: Number.isFinite(left) ? left : points };
 }
 
-export function suggest(catalog: Catalog, progress: Progress[], unlocks: Unlocks | null): Suggestion[] {
+export function suggest(
+  catalog: Catalog,
+  progress: Progress[],
+  unlocks: Unlocks | null,
+  locate: Locate = () => null,
+): Suggestion[] {
   const byId = new Map(progress.map(p => [p.id, p]));
   const categories = new Map(catalog.categories.map(c => [c.id, c]));
   const seen = new Set<number>();
@@ -129,12 +140,13 @@ export function suggest(catalog: Catalog, progress: Progress[], unlocks: Unlocks
         const step = nextStep(a, p);
         if (!step) continue;
         const popularity = unlocks ? Math.min(1, (unlocks.data[id] ?? 0) / unlocks.total) : null;
+        const requirement = plain(
+          fillCounts(a.requirement || a.description, step.current, step.goal, a.tiers.at(-1)!.count),
+        );
         out.push({
           id,
           name: a.name,
-          requirement: plain(
-            fillCounts(a.requirement || a.description, step.current, step.goal, a.tiers.at(-1)!.count),
-          ),
+          requirement,
           icon: a.icon ?? category.icon,
           category: category.name,
           group: group.name,
@@ -148,6 +160,7 @@ export function suggest(catalog: Catalog, progress: Progress[], unlocks: Unlocks
           popularity,
           score: step.points * ease(step.current / step.goal, popularity),
           objectives: objectives(a, p),
+          place: locate({ name: a.name, category: category.name, group: group.name, requirement }),
         });
       }
     }

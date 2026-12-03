@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.ts\"",
     "smoke": "node --disable-warning=ExperimentalWarning scripts/smoke.ts",
+    "places": "node --disable-warning=ExperimentalWarning scripts/places.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "audit:deps": "node scripts/audit-deps.mjs && npm audit --audit-level=moderate"

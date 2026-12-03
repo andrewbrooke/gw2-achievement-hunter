@@ -10,6 +10,7 @@ import { loadSnapshot } from "../src/gw2/snapshot.ts";
 import { analyse } from "../src/hunt/analyse.ts";
 import { rewardsAfter } from "../src/hunt/rewards.ts";
 import { pathTo, rank } from "../src/hunt/suggest.ts";
+import { nextRun } from "../src/hunt/timers.ts";
 
 const key = process.env.GW2_KEY?.trim() || null;
 const started = Date.now();
@@ -58,7 +59,23 @@ console.log(
 for (const o of resolved.slice(0, 6))
   console.log(`  ${o.kind.padEnd(4)} ${names.get(nameKey(o.kind as Kind, o.id!))!.name}`);
 
+// Places: how many suggestions get a jumping puzzle spot, an event of their own, their map's meta, or map waypoints.
+const placed = hunt.suggestions.filter(s => s.place);
+const count = (f: (s: (typeof placed)[number]) => unknown) => placed.filter(f).length;
+console.log(
+  `\n${placed.length} suggestions have a place: ${count(s => s.place!.spot)} jumping puzzles, ` +
+    `${count(s => s.place!.event && !s.place!.event.ofMap)} with their own event, ` +
+    `${count(s => s.place!.event?.ofMap)} with their map's meta, ${count(s => s.place!.maps.length)} with map waypoints`,
+);
+for (const s of placed.filter(s => s.place!.event && !s.place!.event.ofMap).slice(0, 4)) {
+  const run = nextRun(s.place!.event!.track, s.place!.event!.segments, Date.now())!;
+  console.log(`  ${s.name}: ${run.name} at ${new Date(run.start).toISOString().slice(11, 16)} UTC ${run.chat ?? ""}`);
+}
+
 const problems = [
+  placed.length === 0 && "no suggestion has a place",
+  placed.some(s => s.place!.event && !nextRun(s.place!.event.track, s.place!.event.segments, Date.now())) &&
+    "an event with no next run",
   withList.length === 0 && "no suggestion has objectives",
   sample.length > 0 && resolved.length < sample.length / 2 && "fewer than half the sampled objectives got a name",
   snapshot.defs.size < 5000 && "fewer than 5,000 definitions read",

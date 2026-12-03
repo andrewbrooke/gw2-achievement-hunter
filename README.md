@@ -19,6 +19,8 @@ the page keeps the key in the browser's `localStorage`, and sends it only to `ap
 | `api.guildwars2.com` `/v2/items`, `/skins`, `/minis`                                  | names and icons for objectives, fetched when a list is opened | none         |
 | `edge.gw2efficiency.com/tracking/unlocks`                                             | how many of ~486,000 tracked accounts finished each one       | none         |
 | [the wiki's reward table](https://wiki.guildwars2.com/wiki/Achievement_point_rewards) | reward thresholds, chests, titles and skins, kept as rules    | n/a          |
+| the wiki's event timer data and jumping puzzle pages, via `npm run places`            | meta and world boss schedules, jumping puzzle sectors         | n/a          |
+| `api.guildwars2.com` `/v2/maps`, `/v2/continents`, via `npm run places`               | every explorable map's waypoints and vistas, with chat codes  | none         |
 
 Both APIs answer CORS for any origin, so the browser calls them directly. The key goes in the `access_token` query
 parameter, never a header: a header triggers a preflight, which the GW2 API answers 404.
@@ -33,8 +35,15 @@ the account can progress now (prerequisites done, unlocks held, not in the Daily
 expected AP of its next tier, `points × (1 − (1 − your progress) × (1 − share of players who finished it))`. The path
 to a goal takes the best bets in order until their next tiers cover the gap.
 
-AP is totalled as the game does (`src/hunt/points.ts`); `npm run smoke` with a key prints it, to check against the
+AP is totaled as the game does (`src/hunt/points.ts`); `npm run smoke` with a key prints it, to check against the
 Hero panel.
+
+## Where and when
+
+Achievement definitions say nothing about place, so `src/hunt/places.ts` matches by name against snapshots that
+`npm run places` writes to `src/data/`: jumping puzzles at the waypoint nearest their sector, a countdown and waypoint
+for an achievement's own event (its category is the event, or it names a world boss), its map's meta labeled as the
+map's, and a fold of waypoints for the maps it is in or names. The page fetches none of this at runtime.
 
 ## Running it
 
@@ -45,6 +54,7 @@ npm ci                     # no install scripts run (.npmrc)
 npm run dev                # http://127.0.0.1:5181
 npm test                   # tests/, in Node's own runner
 npm run smoke              # the whole pipeline against the live APIs; GW2_KEY=<key> for an account
+npm run places             # refresh src/data/ (meta schedules, waypoints, jumping puzzles) after a game release
 npm run build              # typecheck, then the static site in dist/
 npm run format             # Prettier; format:check is what CI runs
 npm run audit:deps         # supply-chain checks on the lockfile, then npm audit
@@ -54,13 +64,14 @@ The dev and preview servers listen on 127.0.0.1 only, and `--host` is refused.
 
 ## Layout
 
-| path        | what's there                                                          |
-| ----------- | --------------------------------------------------------------------- |
-| `src/gw2/`  | the API clients and `loadSnapshot`, everything read in one call       |
-| `src/hunt/` | pure logic: AP totals, reward thresholds, ranking, the path to a goal |
-| `src/web/`  | the React page; `kit/` is borrowed from homelab's kit                 |
-| `scripts/`  | `smoke.ts`, and `audit-deps.mjs` (also from homelab)                  |
-| `tests/`    | mirrors `src/`                                                        |
+| path        | what's there                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| `src/gw2/`  | the API clients and `loadSnapshot`, everything read in one call                             |
+| `src/hunt/` | pure logic: AP totals, reward thresholds, ranking, the path to a goal, places and schedules |
+| `src/data/` | snapshots written by `npm run places`; never edited by hand                                 |
+| `src/web/`  | the React page; `kit/` is borrowed from homelab's kit                                       |
+| `scripts/`  | `smoke.ts`, and `audit-deps.mjs` (also from homelab)                                        |
+| `tests/`    | mirrors `src/`                                                                              |
 
 ## Deploying
 

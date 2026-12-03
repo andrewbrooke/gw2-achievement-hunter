@@ -11,6 +11,7 @@ import { Meter } from "../components/Meter.tsx";
 import { SettingsDialog } from "../components/SettingsDialog.tsx";
 import { Suggestions } from "../components/Suggestions.tsx";
 import { Summary } from "../components/Summary.tsx";
+import { useHiddenAreas } from "../areas.ts";
 import { browserStore } from "../definitions.ts";
 import { problem } from "../format.ts";
 import { Button, Card, Spinner, useToast } from "../kit/ui.tsx";
@@ -77,12 +78,13 @@ export function HuntPage({ apiKey, onForget }: { apiKey: string; onForget: () =>
 
 function Board({ hunt }: { hunt: Hunt }) {
   const [goal, setGoal] = useState<Goal>("any");
-  const [area, setArea] = useState("all");
-  const areas = useMemo(() => [...new Set(hunt.suggestions.map(s => s.group))].sort(), [hunt]);
-  const list = useMemo(
-    () => (area === "all" ? hunt.suggestions : hunt.suggestions.filter(s => s.group === area)),
-    [hunt, area],
-  );
+  const [hidden, setHidden] = useHiddenAreas();
+  const areas = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of hunt.suggestions) counts.set(s.group, (counts.get(s.group) ?? 0) + 1);
+    return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [hunt]);
+  const list = useMemo(() => hunt.suggestions.filter(s => !hidden.has(s.group)), [hunt, hidden]);
   const target = useMemo(() => rewardsAfter(hunt.total.total, 1, goal)[0] ?? null, [hunt, goal]);
   const path = useMemo(() => (target ? pathTo(list, target.ap - hunt.total.total) : null), [list, target, hunt]);
 
@@ -94,8 +96,8 @@ function Board({ hunt }: { hunt: Hunt }) {
       <Suggestions
         list={list}
         areas={areas}
-        area={area}
-        onArea={setArea}
+        hidden={hidden}
+        onHidden={setHidden}
         toward={path?.ids ?? null}
         goalAp={target?.ap ?? null}
         accounts={hunt.popularity?.accounts ?? null}

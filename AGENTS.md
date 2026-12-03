@@ -7,6 +7,8 @@ Notes for AI sessions on this repo. [README.md](README.md) says what it is; this
 - **Keyed calls send the key as `access_token`, never an `Authorization` header** (the API 404s the preflight a
   header causes). `tests/gw2/api.test.ts` holds this.
 - **Every host the page talks to is in the CSP** in `vite.config.ts`. A new host goes there or it fails silently.
+- **`src/data/` is written by `npm run places`**, never by hand: the wiki's meta schedule and jumping puzzles, and
+  the API's map waypoints. The page reads only these snapshots, never the wiki, so the wiki stays out of the CSP.
 - **Logic stays out of React.** `src/gw2/` fetches, `src/hunt/` decides, `src/web/` shows. `scripts/smoke.ts` runs
   the same pipeline headless, so anything the page computes must be reachable from it.
 - **Don't run git.** The operator runs every git command.

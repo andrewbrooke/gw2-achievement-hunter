@@ -55,16 +55,12 @@ export function Footer({ popularityAt }: { popularityAt?: string }) {
         <a className={link} href="https://gw2efficiency.com" target="_blank" rel="noopener noreferrer">
           GW2 Efficiency
         </a>
-        {popularityAt && ` (updated ${dateText(popularityAt)})`}, and rewards from the{" "}
-        <a
-          className={link}
-          href="https://wiki.guildwars2.com/wiki/Achievement_point_rewards"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        {popularityAt && ` (updated ${dateText(popularityAt)})`}. Rewards, meta schedules and jumping puzzle locations
+        from the{" "}
+        <a className={link} href="https://wiki.guildwars2.com" target="_blank" rel="noopener noreferrer">
           Guild Wars 2 Wiki
-        </a>
-        .
+        </a>{" "}
+        (CC BY-NC-SA).
       </p>
       <p className="mt-1">Not affiliated with ArenaNet or NCSOFT. Guild Wars 2 and its icons are © ArenaNet, LLC.</p>
     </footer>

@@ -4,8 +4,11 @@ import { Repeat, Target, Users } from "lucide-react";
 import { rank, type Sort, type Suggestion } from "../../hunt/suggest.ts";
 import { num, share, wikiUrl } from "../format.ts";
 import { Button, Card, Chip, Empty, Facts, Segmented } from "../kit/ui.tsx";
+import { AreaButton, AreaPanel, type Area } from "./Areas.tsx";
 import { ApIcon } from "./Icons.tsx";
 import { Objectives } from "./Objectives.tsx";
+import { MapFold, WhereWhen } from "./Place.tsx";
+import { NowProvider } from "../now.tsx";
 import { TierBar } from "./TierBar.tsx";
 
 const PAGE = 40;
@@ -27,21 +30,23 @@ const HINTS: Record<Sort, string> = {
 };
 
 type Props = {
+  /** Suggestions in the areas switched on. */
   list: Suggestion[];
-  areas: string[];
-  area: string;
-  onArea: (a: string) => void;
+  areas: Area[];
+  hidden: Set<string>;
+  onHidden: (next: Set<string>) => void;
   /** The suggestions whose next tiers reach the goal, and the goal's AP. */
   toward: Set<number> | null;
   goalAp: number | null;
   accounts: number | null;
 };
 
-export function Suggestions({ list, areas, area, onArea, toward, goalAp, accounts }: Props) {
+export function Suggestions({ list, areas, hidden, onHidden, toward, goalAp, accounts }: Props) {
   const [sort, setSort] = useState<Sort>("best");
   const [scope, setScope] = useState<Scope>("all");
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE);
+  const [areasOpen, setAreasOpen] = useState(false);
   // Reaching the goal, or an area with nothing toward it, leaves that filter empty; show everything instead.
   const showing: Scope = scope === "goal" && !toward?.size ? "all" : scope;
 
@@ -77,14 +82,13 @@ export function Suggestions({ list, areas, area, onArea, toward, goalAp, account
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Segmented label="Sort" value={sort} onChange={setSort} options={SORTS} />
         <Segmented label="Show" value={showing} onChange={setScope} options={scopes} />
-        <select aria-label="Area" className={fieldCls} value={area} onChange={e => onArea(e.target.value)}>
-          <option value="all">All areas</option>
-          {areas.map(a => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </select>
+        <AreaButton
+          areas={areas}
+          hidden={hidden}
+          open={areasOpen}
+          onToggle={() => setAreasOpen(o => !o)}
+          className={fieldCls}
+        />
         <input
           type="search"
           aria-label="Search"
@@ -94,19 +98,22 @@ export function Suggestions({ list, areas, area, onArea, toward, goalAp, account
           onChange={e => setQuery(e.target.value)}
         />
       </div>
+      {areasOpen && <AreaPanel areas={areas} hidden={hidden} onChange={onHidden} />}
       <p className="mt-2 text-xs text-muted">{HINTS[sort]}</p>
 
       {visible.length === 0 ? (
         <div className="mt-4">
-          <Empty>Nothing matches. Try another area, or clear the search.</Empty>
+          <Empty>Nothing matches. Turn an area back on, or clear the search.</Empty>
         </div>
       ) : (
         <Card className="mt-3 overflow-hidden">
-          <ul className="divide-y divide-line">
-            {visible.slice(0, shown).map(s => (
-              <Row key={s.id} s={s} goalAp={toward?.has(s.id) ? goalAp : null} accounts={accounts} />
-            ))}
-          </ul>
+          <NowProvider>
+            <ul className="divide-y divide-line">
+              {visible.slice(0, shown).map(s => (
+                <Row key={s.id} s={s} goalAp={toward?.has(s.id) ? goalAp : null} accounts={accounts} />
+              ))}
+            </ul>
+          </NowProvider>
         </Card>
       )}
       {shown < visible.length && (
@@ -160,6 +167,7 @@ function Row({ s, goalAp, accounts }: { s: Suggestion; goalAp: number | null; ac
         </div>
         <Facts items={[s.category, s.group, popularity]} />
         {s.requirement && <p className="mt-1 line-clamp-2 text-sm">{s.requirement}</p>}
+        {s.place && <WhereWhen place={s.place} />}
         <TierBar s={s} />
         {(goalAp || s.repeatable) && (
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -181,6 +189,7 @@ function Row({ s, goalAp, accounts }: { s: Suggestion; goalAp: number | null; ac
         {s.objectives.length > 0 && (
           <Objectives list={s.objectives} goal={s.goal} tier={s.tiers.length > 1 ? s.tier + 1 : null} />
         )}
+        {s.place && <MapFold place={s.place} />}
       </div>
     </li>
   );

@@ -1,2 +1,4 @@
 dist/
 package-lock.json
+# Written by scripts/places.ts; compact on purpose.
+src/data/

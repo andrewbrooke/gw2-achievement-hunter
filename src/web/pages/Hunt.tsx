@@ -90,8 +90,17 @@ function Board({ hunt }: { hunt: Hunt }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <div className="lg:order-2">
-        <Summary hunt={hunt} goal={goal} onGoal={setGoal} target={target} path={path} />
+      {/* Side by side, the summary stays in view below the header (top-21 is where main's padding puts it, so it
+          doesn't jump). A window too short for all of it scrolls the card rather than hiding the end. */}
+      <div className="lg:sticky lg:top-21 lg:order-2">
+        <Summary
+          className="lg:max-h-[calc(100dvh-6.25rem)] lg:overflow-y-auto"
+          hunt={hunt}
+          goal={goal}
+          onGoal={setGoal}
+          target={target}
+          path={path}
+        />
       </div>
       <Suggestions
         list={list}
@@ -116,8 +125,7 @@ function Loading({ stage }: { stage: Stage | null }) {
       </p>
       {stage?.total ? <Meter className="w-full" value={stage.done ?? 0} max={stage.total} label="Loading" /> : null}
       <p className="text-xs text-muted">
-        The first visit downloads every achievement in the game (about 1 MB). After that, your browser keeps a copy for
-        a day.
+        The first visit reads every achievement in the game. After that, your browser keeps a copy for a day.
       </p>
     </div>
   );

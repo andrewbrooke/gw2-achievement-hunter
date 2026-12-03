@@ -3,7 +3,7 @@ import type { Hunt } from "../../hunt/analyse.ts";
 import { DAILY_CAP, DAILY_VAULT_AP } from "../../hunt/points.ts";
 import { rewardsAfter, tierStart, type Goal, type Reward } from "../../hunt/rewards.ts";
 import { num } from "../format.ts";
-import { Card, Facts, Segmented } from "../kit/ui.tsx";
+import { Card, cx, Facts, Segmented } from "../kit/ui.tsx";
 import { ApIcon, GameIcon, ICONS } from "./Icons.tsx";
 import { Meter } from "./Meter.tsx";
 import { RewardLine, RewardList } from "./Reward.tsx";
@@ -19,13 +19,20 @@ const GOALS: { value: Goal; label: string }[] = [
 /** A number picked out of muted text. */
 const strong = "font-semibold text-ink tabular";
 
-type Props = { hunt: Hunt; goal: Goal; onGoal: (g: Goal) => void; target: Reward | null; path: Path | null };
+type Props = {
+  hunt: Hunt;
+  goal: Goal;
+  onGoal: (g: Goal) => void;
+  target: Reward | null;
+  path: Path | null;
+  className?: string;
+};
 
-export function Summary({ hunt, goal, onGoal, target, path }: Props) {
+export function Summary({ hunt, goal, onGoal, target, path, className }: Props) {
   const { total } = hunt;
   const upcoming = rewardsAfter(total.total, 5);
   return (
-    <Card className="p-5">
+    <Card className={cx("p-5", className)}>
       <p className="text-sm text-muted">Achievement points</p>
       <p className="mt-1 flex items-center gap-2 text-3xl font-semibold tabular">
         <ApIcon className="size-7" />

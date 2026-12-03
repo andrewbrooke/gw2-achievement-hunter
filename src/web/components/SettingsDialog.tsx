@@ -42,8 +42,16 @@ export function SettingsDialog({
           <h3 className="text-sm font-semibold">API key</h3>
           <p className="font-mono text-sm">{masked(apiKey)}</p>
           <p className="text-sm text-muted">
-            Stored in this browser and only sent to ArenaNet's API. To revoke it everywhere, delete it at
-            account.arena.net/applications.
+            Stored in this browser and only sent to ArenaNet's API. To revoke it everywhere, delete it at{" "}
+            <a
+              className="font-medium text-accent underline underline-offset-2"
+              href="https://account.arena.net/applications"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              account.arena.net/applications
+            </a>
+            .
           </p>
           <div>
             <Button variant="danger" icon={<LogOut className="size-4" />} onClick={onForget}>

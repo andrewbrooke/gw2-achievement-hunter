@@ -25,7 +25,7 @@ the page keeps the key in the browser's `localStorage`, and sends it only to `ap
 Both APIs answer CORS for any origin, so the browser calls them directly. The key goes in the `access_token` query
 parameter, never a header: a header triggers a preflight, which the GW2 API answers 404.
 
-The achievement definitions (42 requests, about 4 MB) are kept in the browser's IndexedDB for a day, so a reload reads
+The achievement definitions (42 requests, about 1 MB gzipped and 6 MB of JSON) are kept in the browser's IndexedDB for a day, so a reload reads
 only the account, the categories and the popularity figures. `src/gw2/snapshot.ts` has the rules.
 
 ## How it ranks

@@ -1,5 +1,5 @@
 // Achievement definitions kept in this browser between visits (see src/gw2/snapshot.ts for how long and why).
-// IndexedDB rather than localStorage, which tops out around 5 MB of UTF-16 and the definitions are 4 MB of JSON.
+// IndexedDB rather than localStorage, which tops out around 5 MB of UTF-16 and the definitions are about 6 MB of JSON.
 // A private window or blocked storage makes every call fail, and the page simply fetches each time.
 import type { DefinitionStore } from "../gw2/snapshot.ts";
 
